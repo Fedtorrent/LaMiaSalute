@@ -32,7 +32,7 @@ export interface Medication {
   notificationsEnabled: boolean;
   notificationsTime?: string[]; // Orari notifiche (opzionale, calcolato da schedule)
   notes?: string;
-  frequency: 'daily' | 'weekly' | 'monthly';
+  frequency: 'daily' | 'every_14' | 'weekly' | 'monthly';
   dayOfWeek?: number; // 0-6 (Sun-Sat)
   dayOfMonth?: number; // 1-31
   leafletUrl?: string; // URL del bugiardino digitale

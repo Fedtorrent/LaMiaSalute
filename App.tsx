@@ -487,6 +487,30 @@ const App = () => {
       }
 
       if (occurrenceIndex < 0) return false;
+    } else if (med.frequency === 'every_14') {
+      const [y, m, d] = dateIso.split('-').map(Number);
+      const date = new Date(y, m - 1, d);
+
+      if (med.dayOfWeek !== undefined && date.getDay() !== med.dayOfWeek) {
+        return false;
+      }
+
+      isMatchingFrequency = true;
+      const [sy, sm, sd] = start.split('-').map(Number);
+      let firstOccurrence = new Date(sy, sm - 1, sd);
+
+      if (med.dayOfWeek !== undefined) {
+        while (firstOccurrence.getDay() !== med.dayOfWeek) {
+          firstOccurrence.setDate(firstOccurrence.getDate() + 1);
+        }
+      }
+
+      if (date < firstOccurrence) return false;
+
+      const diffTime = date.getTime() - firstOccurrence.getTime();
+      const diffDays = Math.round(diffTime / (24 * 60 * 60 * 1000));
+      if (diffDays % 14 !== 0) return false;
+      occurrenceIndex = Math.floor(diffDays / 14);
     } else {
       // daily
       isMatchingFrequency = true;

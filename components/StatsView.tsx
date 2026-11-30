@@ -47,6 +47,21 @@ const StatsView: React.FC<StatsViewProps> = ({ medications, logs }) => {
       occurrenceIndex = (y - sy) * 12 + (m - sm);
       if (sd > med.dayOfMonth) occurrenceIndex--;
       if (occurrenceIndex < 0) return false;
+    } else if (med.frequency === 'every_14') {
+      if (med.dayOfWeek !== undefined && date.getDay() !== med.dayOfWeek) {
+        return false;
+      }
+      let firstOccurrence = new Date(startDate);
+      if (med.dayOfWeek !== undefined) {
+        while (firstOccurrence.getDay() !== med.dayOfWeek) {
+          firstOccurrence.setDate(firstOccurrence.getDate() + 1);
+        }
+      }
+      if (date < firstOccurrence) return false;
+      const diffTime = date.getTime() - firstOccurrence.getTime();
+      const diffDays = Math.round(diffTime / (24 * 60 * 60 * 1000));
+      if (diffDays % 14 !== 0) return false;
+      occurrenceIndex = Math.floor(diffDays / 14);
     } else {
       // daily
       occurrenceIndex = Math.round((date.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000));

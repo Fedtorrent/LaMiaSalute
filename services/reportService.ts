@@ -73,7 +73,7 @@ export const generateMedicationReport = async (patient: Patient, medications: Me
         .slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''))
         .map(s => `${s.time || ''} (${s.quantity || ''})`).join(', ');
 
-      const freqMap: Record<string, string> = { 'daily': 'Giornaliera', 'weekly': 'Settimanale', 'monthly': 'Mensile' };
+      const freqMap: Record<string, string> = { 'daily': 'Giornaliera', 'every_14': 'Ogni 14gg.', 'weekly': 'Settimanale', 'monthly': 'Mensile' };
 
       return [
         med.name || 'N/A',

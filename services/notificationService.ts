@@ -31,6 +31,25 @@ function isMedicationDueOnDate(med: Medication, dateIso: string): boolean {
         occurrenceIndex = (y - sy) * 12 + (m - sm);
         if (sd > med.dayOfMonth) occurrenceIndex--;
         if (occurrenceIndex < 0) return false;
+    } else if (med.frequency === 'every_14') {
+        const [y, m, d] = dateIso.split('-').map(Number);
+        const date = new Date(y, m - 1, d);
+        if (med.dayOfWeek !== undefined && date.getDay() !== med.dayOfWeek) {
+            return false;
+        }
+        isMatchingFrequency = true;
+        const [sy, sm, sd] = start.split('-').map(Number);
+        let firstOccurrence = new Date(sy, sm - 1, sd);
+        if (med.dayOfWeek !== undefined) {
+            while (firstOccurrence.getDay() !== med.dayOfWeek) {
+                firstOccurrence.setDate(firstOccurrence.getDate() + 1);
+            }
+        }
+        if (date < firstOccurrence) return false;
+        const diffTime = date.getTime() - firstOccurrence.getTime();
+        const diffDays = Math.round(diffTime / (24 * 60 * 60 * 1000));
+        if (diffDays % 14 !== 0) return false;
+        occurrenceIndex = Math.floor(diffDays / 14);
     } else {
         // daily
         isMatchingFrequency = true;
@@ -106,13 +125,18 @@ export const NotificationService = {
                 );
 
                 if (isAlreadyLoggedToday || scheduleDate.getTime() <= Date.now()) {
-                    if (med.frequency === 'daily') {
-                        scheduleDate.setDate(scheduleDate.getDate() + 1);
-                    } else if (med.frequency === 'weekly') {
-                        scheduleDate.setDate(scheduleDate.getDate() + 7);
-                    } else if (med.frequency === 'monthly') {
-                        scheduleDate.setMonth(scheduleDate.getMonth() + 1);
+                    scheduleDate.setDate(scheduleDate.getDate() + 1);
+                }
+
+                // Loop forward day by day until we find a date where the medication is due
+                let searchCount = 0;
+                while (searchCount < 365) {
+                    const scheduleDateIso = `${scheduleDate.getFullYear()}-${String(scheduleDate.getMonth() + 1).padStart(2, '0')}-${String(scheduleDate.getDate()).padStart(2, '0')}`;
+                    if (isMedicationDueOnDate(med, scheduleDateIso)) {
+                        break;
                     }
+                    scheduleDate.setDate(scheduleDate.getDate() + 1);
+                    searchCount++;
                 }
 
                 const scheduleDateIso = `${scheduleDate.getFullYear()}-${String(scheduleDate.getMonth() + 1).padStart(2, '0')}-${String(scheduleDate.getDate()).padStart(2, '0')}`;

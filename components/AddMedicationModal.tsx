@@ -22,7 +22,7 @@ const AddMedicationModal: React.FC<AddMedicationModalProps> = ({ isOpen, onClose
   const [isActive, setIsActive] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [notes, setNotes] = useState('');
-  const [frequency, setFrequency] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+  const [frequency, setFrequency] = useState<'daily' | 'every_14' | 'weekly' | 'monthly'>('daily');
   const [dayOfWeek, setDayOfWeek] = useState(new Date().getDay());
   const [dayOfMonth, setDayOfMonth] = useState(new Date().getDate());
   const [leafletUrl, setLeafletUrl] = useState('');
@@ -109,7 +109,7 @@ const AddMedicationModal: React.FC<AddMedicationModalProps> = ({ isOpen, onClose
       notificationsEnabled,
       notes,
       frequency,
-      dayOfWeek: frequency === 'weekly' ? dayOfWeek : undefined,
+      dayOfWeek: (frequency === 'weekly' || frequency === 'every_14') ? dayOfWeek : undefined,
       dayOfMonth: frequency === 'monthly' ? dayOfMonth : undefined,
       leafletUrl: leafletUrl || undefined,
     };
@@ -394,9 +394,10 @@ const AddMedicationModal: React.FC<AddMedicationModalProps> = ({ isOpen, onClose
 
           <div className="border-t dark:border-gray-800 pt-4">
             <label className={labelClass}>Frequenza Assunzione</label>
-            <div className="grid grid-cols-3 gap-2 mt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
               {[
                 { id: 'daily', label: 'Ogni giorno' },
+                { id: 'every_14', label: 'Ogni 14gg.' },
                 { id: 'weekly', label: 'Settimanale' },
                 { id: 'monthly', label: 'Mensile' }
               ].map((f) => (
@@ -415,9 +416,11 @@ const AddMedicationModal: React.FC<AddMedicationModalProps> = ({ isOpen, onClose
               ))}
             </div>
 
-            {frequency === 'weekly' && (
+            {(frequency === 'weekly' || frequency === 'every_14') && (
               <div className="mt-4 animate-in slide-in-from-top-2">
-                <label className={labelClass}>Giorno della settimana</label>
+                <label className={labelClass}>
+                  {frequency === 'every_14' ? 'A partire dal prossimo:' : 'Giorno della settimana'}
+                </label>
                 <select 
                   value={dayOfWeek} onChange={(e) => setDayOfWeek(Number(e.target.value))}
                   className="w-full bg-white dark:bg-gray-800 text-gray-900 dark:text-white border-2 border-gray-200 dark:border-gray-700 rounded-xl p-3 focus:border-primary outline-none transition-colors font-bold"
