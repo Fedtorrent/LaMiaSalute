@@ -108,7 +108,7 @@ const StatsView: React.FC<StatsViewProps> = ({ medications, logs }) => {
             if (log) {
               if (log.status === 'taken') mTaken++;
               else if (log.status === 'skipped') mSkipped++;
-            } else {
+            } else if (med.isActive) {
               mPending++;
             }
           });

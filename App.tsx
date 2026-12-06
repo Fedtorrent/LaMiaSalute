@@ -853,17 +853,8 @@ const App = () => {
           const log = filteredLogs.find(l => String(l.medicationId) === String(med.id) && normalizeTime(l.time) === time && l.date === selectedDate);
           const status = log ? log.status : 'pending';
 
-          let shouldShowSlot = false;
-          if (target < todayIso) {
-            // Data passata: mostra lo storico dei log
-            shouldShowSlot = true;
-          } else if (target > todayIso) {
-            // Data futura: mostra solo se attivo
-            shouldShowSlot = med.isActive;
-          } else {
-            // Data odierna (oggi): mostra se attivo, OPPURE se disattivo ma già stato assunto o saltato oggi
-            shouldShowSlot = med.isActive || status === 'taken' || status === 'skipped';
-          }
+          // Mostra lo slot se il farmaco è attivo, OPPURE se disattivo ma c'è uno storico di assunzione/salto
+          const shouldShowSlot = med.isActive || status === 'taken' || status === 'skipped';
 
           if (shouldShowSlot) {
             items.push({ time, med, quantity: slot.quantity, status });
